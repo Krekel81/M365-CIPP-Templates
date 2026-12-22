@@ -10,7 +10,7 @@ A push to `main` can reach live tenants: the [template library](https://docs.cip
 
 ## Check the templates
 
-This runs CIPP's own validator, including its settings catalog lookup. Use PowerShell 7 from the repo root. No output means everything passed.
+This checks file names and top-level fields, then runs CIPP's own validator with its settings catalog lookup. Use PowerShell 7 from the repo root. No output means everything passed.
 
 ```powershell
 $path = 'IntuneTemplates'   # or the path of one file
@@ -18,10 +18,12 @@ $env:CIPPRootPath = "$env:TEMP\CIPP-API"
 if (-not (Test-Path $env:CIPPRootPath)) { git clone --depth 1 https://github.com/KelvinTegelaar/CIPP-API.git $env:CIPPRootPath }
 Get-ChildItem "$env:CIPPRootPath\Modules\CIPPCore\Public\*-CIPPIntune*.ps1" | ForEach-Object { . $_.FullName }
 
+$fields = 'name', 'description', 'platforms', 'technologies', 'templateReference', 'settings'
 foreach ($file in Get-ChildItem $path -Recurse -Filter *.json) {
     $json = Get-Content -LiteralPath $file.FullName -Raw
     $t = $json | ConvertFrom-Json
-    if ($t.name -cne $file.BaseName -or $t.displayName -cne $file.BaseName) { "$($file.Name): name, displayName and file name differ" }
+    if ($t.name -cne $file.BaseName) { "$($file.Name): name and file name differ" }
+    $t.PSObject.Properties.Name | Where-Object { $_ -cnotin $fields } | ForEach-Object { "$($file.Name): remove field $_" }
     (Test-CIPPIntuneTemplate -RawJSON $json -TemplateType Catalog -IncludeCatalogChecks).Findings | ForEach-Object { "$($file.Name): $($_.Message)" }
 }
 ```
@@ -31,10 +33,10 @@ foreach ($file in Get-ChildItem $path -Recurse -Filter *.json) {
 ## How CIPP reads the files
 
 - The sync treats any `.json` file in the repo as a template, so do not add other JSON files (`package.json`, `.claude/settings.json`).
-- File name, `name` and `displayName` must be identical. CIPP matches templates and tenant policies by name, so a rename creates a second template and a second policy and leaves the old ones in place.
+- File name and `name` must be identical. CIPP matches templates and tenant policies by name, so a rename creates a second template and a second policy and leaves the old ones in place.
 - A choice value is the `settingDefinitionId` plus the CSP value as suffix, for example `device_vendor_msft_defender_configuration_engineupdateschannel_3`.
 - On deploy, CIPP drops every setting that the endpoint security template in `templateReference` does not offer, without an error. Never make up a `settingInstanceTemplateId` or `settingValueTemplateId`: copy the setting from a policy exported from Intune or CIPP.
-- `displayName`, `Type`, `GUID`, `isSynced`, `reusableSettings` and `usage` come from CIPP's template view and are not part of the Graph policy type. CIPP does not remove them before it calls Graph, and Intune can reject unknown properties with `ModelValidationFailure`. Not tested on a tenant.
+- The only top-level fields are `name`, `description` (optional), `platforms`, `technologies`, `templateReference` and `settings`. JSON copied from CIPP's template view also has `displayName`, `Type`, `GUID`, `isSynced`, `reusableSettings` and `usage`. Remove those: CIPP sends them on to Graph, which does not define them for this policy type.
 
 ## How the variants differ
 
