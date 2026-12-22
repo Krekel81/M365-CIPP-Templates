@@ -63,11 +63,5 @@
     "templateFamily": "endpointSecurityAntivirus",
     "templateDisplayName": "Defender Update controls",
     "templateDisplayVersion": "Version 1"
-  },
-  "displayName": "Windows Clients - MDE - Defender Antivirus Updates - Ring 3 - Production",
-  "Type": "Catalog",
-  "GUID": "b3f1ac20-7c9c-47f7-b6ee-16903f28a3fb",
-  "isSynced": false,
-  "reusableSettings": [],
-  "usage": []
+  }
 }

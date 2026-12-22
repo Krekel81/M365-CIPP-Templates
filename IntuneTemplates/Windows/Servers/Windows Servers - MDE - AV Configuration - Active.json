@@ -640,11 +640,5 @@
     "templateFamily": "endpointSecurityAntivirus",
     "templateDisplayName": "Microsoft Defender Antivirus",
     "templateDisplayVersion": "Version 1"
-  },
-  "displayName": "Windows Servers - MDE - AV Configuration - Active",
-  "Type": "Catalog",
-  "GUID": "8610a7ae-569c-4cdf-835c-f13142032236",
-  "isSynced": false,
-  "reusableSettings": [],
-  "usage": []
+  }
 }

@@ -63,11 +63,5 @@
     "templateFamily": "endpointSecurityAntivirus",
     "templateDisplayName": "Defender Update controls",
     "templateDisplayVersion": "Version 1"
-  },
-  "displayName": "Windows Servers - MDE - Defender Antivirus Updates - Ring 1 - Pilot",
-  "Type": "Catalog",
-  "GUID": "c68d64e9-25d1-4070-b145-a3083a208d5d",
-  "isSynced": false,
-  "reusableSettings": [],
-  "usage": []
+  }
 }

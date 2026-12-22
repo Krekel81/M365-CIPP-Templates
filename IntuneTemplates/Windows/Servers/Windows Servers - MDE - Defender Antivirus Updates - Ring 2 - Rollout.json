@@ -63,11 +63,5 @@
     "templateFamily": "endpointSecurityAntivirus",
     "templateDisplayName": "Defender Update controls",
     "templateDisplayVersion": "Version 1"
-  },
-  "displayName": "Windows Servers - MDE - Defender Antivirus Updates - Ring 2 - Rollout",
-  "Type": "Catalog",
-  "GUID": "24c18819-ec36-4937-be0c-deec859a74a8",
-  "isSynced": false,
-  "reusableSettings": [],
-  "usage": []
+  }
 }

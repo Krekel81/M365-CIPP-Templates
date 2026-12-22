@@ -343,11 +343,5 @@
     "templateFamily": "endpointSecurityAttackSurfaceReduction",
     "templateDisplayName": "Attack Surface Reduction Rules",
     "templateDisplayVersion": "Version 1"
-  },
-  "displayName": "Windows Servers - MDE - ASR - Audit",
-  "Type": "Catalog",
-  "GUID": "21a2ee50-2f9c-4782-b8a1-4daacbefa66b",
-  "isSynced": false,
-  "reusableSettings": [],
-  "usage": []
+  }
 }
