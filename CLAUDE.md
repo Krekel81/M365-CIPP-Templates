@@ -83,7 +83,7 @@ The files have CIPP's own format, the same one that "Upload to Repository" in th
 ### Copilot tables in the Detailed report
 
 - "Copilot Adoption": the column keys contain a data token on purpose. With Copilot data they become `e0` and `a0`, which hold the figures. Without data the cells show `-`. Editing the columns of this table in the builder removes the figures.
-- "Copilot Usage Trend": the Report Builder has no table per day, so this is a test block that shows the result of the custom test. Every CIPP gives an imported test its own ID, so the `testId` here is a placeholder and the block shows its `content` ("Not available") until somebody links the test in the builder. The steps are in `README.md`. The columns are in both the test and that `content`: change them together.
+- "Copilot Usage Trend": the Report Builder has no table per day, so this is a test block that shows the result of the custom test. Every CIPP gives an imported test its own ID, so the `testId` here is a placeholder and the block shows its `content` ("Not available") until somebody links the test in the builder and it has run. The steps are in `README.md`. The columns are in both the test and that `content`: change them together.
 - `CustomTests/` has the format that "Save to GitHub" on CIPP's Custom Tests page writes. Keep the folder name here too. CIPP runs the script in a sandbox that only allows certain commands.
 - A library sync does not import the custom test. It logs "was not imported" for that file and stores nothing.
 

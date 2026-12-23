@@ -28,11 +28,12 @@ To update a report later, import it again. A template library sync of this repos
 
 ### Fill the Copilot Usage Trend table
 
-The Report Builder cannot show Copilot use per day by itself. This table in the Detailed report therefore gets its rows from the custom test in `CustomTests`, and shows "Not available" until you link that test. Do this once per CIPP, after steps 1 to 3 above:
+The Report Builder cannot show Copilot use per day by itself. This table in the Detailed report therefore gets its rows from the custom test in `CustomTests`, and shows "Not available" until that test is linked and has run. Do this once per CIPP, after steps 1 to 3 above:
 
 1. Go to **Tools > Custom Tests**, select **Import from GitHub** and import **Copilot Usage Trend**. Then choose **Enable Test** in the actions of that row.
-2. The test runs every night. To run it now, select **Refresh** on the dashboard and choose **Tests only**.
-3. Open the Detailed report in the Report Builder and add a block with category **Data**, block **Test Result**, test suite **Custom** and test **Copilot Usage Trend**.
-4. Move the new block to just below **Copilot Adoption**, remove the old **Copilot Usage Trend** block and select **Save Template**.
+2. Open the Detailed report in the Report Builder and add a block with category **Data**, block **Test Result**, test suite **Custom** and test **Copilot Usage Trend**.
+3. Move the new block to just below **Copilot Adoption**, remove the old **Copilot Usage Trend** block and select **Save Template**.
 
-The table shows the 7 days that CIPP keeps. Repeat steps 3 and 4 after a new import or sync of the report. A template library sync also logs that the file in `CustomTests` was not imported. That is expected, because CIPP only imports custom tests by hand.
+The test runs every night with all other tests. After that the table shows the 7 days that CIPP keeps, or "No data" for a tenant without Copilot data. To run it sooner, select **Refresh** on the dashboard and choose **Tests only**, but CIPP then skips the next nightly run of all tests for all tenants.
+
+Repeat steps 2 and 3 after a new import or sync of the report. A template library sync also logs that the file in `CustomTests` was not imported. That is expected, because CIPP only imports custom tests by hand.
