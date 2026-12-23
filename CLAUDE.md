@@ -4,13 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Microsoft Defender for Endpoint (MDE) baseline for Windows clients and servers, stored as Intune Settings Catalog policies in JSON. CIPP reads the repo as a [community repository](https://docs.cipp.app/user-documentation/tools/template-tools/community-repos), imports each file as an Intune template and deploys it to tenants.
+Two kinds of templates in JSON. CIPP reads them from the repo as a [community repository](https://docs.cipp.app/user-documentation/tools/template-tools/community-repos):
+
+- `IntuneTemplates/`: a Microsoft Defender for Endpoint (MDE) baseline for Windows clients and servers, stored as Intune Settings Catalog policies. CIPP imports each file as an Intune template and deploys it to tenants.
+- `ReportBuilderTemplate/`: the "M365 Tenant Report" (licenses, Secure Score and MFA for all users) for CIPP's Report Builder, in three versions. CIPP makes PDF reports with it and changes nothing in tenants.
+
+The sync treats any `.json` file in the repo as a template, so do not add other JSON files (`package.json`, `.claude/settings.json`).
 
 A push to `main` can reach live tenants: the [template library](https://docs.cipp.app/user-documentation/tools/template-tools/templatelib) sync picks up changed files, and an Intune Template standard with remediation on deploys them. There is no build, test suite or CI, so run the check below before every push.
 
 ## Check the templates
 
-This checks file names and top-level fields, then runs CIPP's own validator with its settings catalog lookup. Use PowerShell 7 from the repo root. No output means everything passed.
+This checks file names and fields, and runs CIPP's own validator with its settings catalog lookup on the Intune templates. Use PowerShell 7 from the repo root. No output means everything passed.
 
 ```powershell
 $path = 'IntuneTemplates'   # or the path of one file
@@ -26,13 +31,22 @@ foreach ($file in Get-ChildItem $path -Recurse -Filter *.json) {
     $t.PSObject.Properties.Name | Where-Object { $_ -cnotin $fields } | ForEach-Object { "$($file.Name): remove field $_" }
     (Test-CIPPIntuneTemplate -RawJSON $json -TemplateType Catalog -IncludeCatalogChecks).Findings | ForEach-Object { "$($file.Name): $($_.Message)" }
 }
+
+foreach ($file in Get-ChildItem ReportBuilderTemplate -Filter *.json) {
+    $t = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
+    $report = $t.JSON | ConvertFrom-Json
+    if (($report.Name -replace '\s', '_' -replace '\W') -cne $file.BaseName) { "$($file.Name): name and file name differ" }
+    if ($t.PartitionKey -cne 'ReportBuilderTemplate') { "$($file.Name): wrong PartitionKey" }
+    if (-not $t.RowKey -or $t.GUID -ne $t.RowKey -or $report.GUID -ne $t.RowKey) { "$($file.Name): RowKey and both GUIDs must be the same" }
+    if (-not $report.Blocks) { "$($file.Name): no blocks" }
+    if ($report.Settings.brandingPresetId) { "$($file.Name): clear brandingPresetId" }
+}
 ```
 
 `Config\intuneCollection.json` in that clone holds the name and options of every setting. Look settings and values up there instead of guessing. Delete the clone to get a newer copy.
 
-## How CIPP reads the files
+## How CIPP reads the Intune templates
 
-- The sync treats any `.json` file in the repo as a template, so do not add other JSON files (`package.json`, `.claude/settings.json`).
 - File name and `name` must be identical. CIPP matches templates and tenant policies by name, so a rename creates a second template and a second policy and leaves the old ones in place.
 - A choice value is the `settingDefinitionId` plus the CSP value as suffix, for example `device_vendor_msft_defender_configuration_engineupdateschannel_3`.
 - On deploy, CIPP drops every setting that the endpoint security template in `templateReference` does not offer, without an error. Never make up a `settingInstanceTemplateId` or `settingValueTemplateId`: copy the setting from a policy exported from Intune or CIPP.
@@ -48,6 +62,16 @@ Change a setting in every sibling (clients and servers, active and passive, all 
 | AV clients / servers | Scan day 6 (Friday) / 7 (Saturday). Scan time 720 (12:00) on clients, 0 (00:00, active) or 180 (03:00, passive) on servers |
 | ASR clients / servers | Exclusions on the "copied or impersonated system tools" rule: 5 paths / 2 paths. Both audit every rule |
 | Update rings 1 / 2 / 3 | Engine and platform channel 3 (Preview) / 4 (Staged) / 5 (Broad). Security intelligence channel 4 (Staged) in ring 2, 5 (Broad) in ring 3. In ring 1 it is 0 (Not configured) on clients and 4 on servers |
+
+## Report templates
+
+The files have CIPP's own format, the same one that "Upload to Repository" in the Report Builder writes. `JSON` is a string with the report: `Name`, `Blocks`, `Settings`, `GUID` and `CreatedAt`. Change it with a script that parses it and writes it back (in PowerShell with `ConvertTo-Json -Depth 100 -Compress`), not by hand. The [builder docs](https://docs.cipp.app/user-documentation/tools/general/report-builder/builder) describe the blocks.
+
+- Keep the folder name. CIPP takes the template type from it.
+- Keep the ID (`RowKey` and both `GUID` fields) when you change a report, because CIPP updates the template with that ID. A new report needs a new ID.
+- The file name is `Name` with `_` for spaces and without other special characters: `M365 Tenant Report - Summary` becomes `M365_Tenant_Report__Summary.json`.
+- A sync of this repo always imports the reports, whatever template types are selected, and overwrites changes saved in the builder. Make changes here or upload them from the builder.
+- Keep out anything that belongs to one CIPP or tenant, such as a branding preset, names or figures.
 
 ## Working rules
 
