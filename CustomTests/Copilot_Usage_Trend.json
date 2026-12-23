@@ -1,0 +1,14 @@
+{
+  "ScriptName": "Copilot Usage Trend",
+  "ScriptContent": "param($TenantFilter)\n\n# 'Power Point' with a space, so the narrow header in the PDF breaks between the words\n$Columns = @(\n    @{ Header = 'Any App Active'; Field = 'anyAppActiveUsers' }\n    @{ Header = 'Any App Enabled'; Field = 'anyAppEnabledUsers' }\n    @{ Header = 'Teams Active'; Field = 'microsoftTeamsActiveUsers' }\n    @{ Header = 'Word Active'; Field = 'wordActiveUsers' }\n    @{ Header = 'Excel Active'; Field = 'excelActiveUsers' }\n    @{ Header = 'Power Point Active'; Field = 'powerPointActiveUsers' }\n    @{ Header = 'Outlook Active'; Field = 'outlookActiveUsers' }\n    @{ Header = 'OneNote Active'; Field = 'oneNoteActiveUsers' }\n    @{ Header = 'Loop Active'; Field = 'loopActiveUsers' }\n    @{ Header = 'Copilot Chat Active'; Field = 'copilotChatActiveUsers' }\n)\n\n# One row per day, newest first\n$Trend = Get-CIPPTestData -TenantFilter $TenantFilter -Type 'CopilotUserCountTrend'\n$Days = @($Trend | ForEach-Object { $_.adoptionByDate } | Where-Object { $_.reportDate } | Sort-Object -Property reportDate -Descending -Unique)\n$Rows = $Days | ForEach-Object {\n    $Day = $_\n    $Counts = $Columns | ForEach-Object { if ($null -eq $Day.($_.Field)) { '-' } else { $Day.($_.Field) } }\n    '| {0:d MMM} | {1} |' -f [datetime]$Day.reportDate, ($Counts -join ' | ')\n}\nif (-not $Rows) { $Rows = '| No data |' + (' - |' * 10) }\n\n$Header = '| Report Date | {0} |' -f (($Columns | ForEach-Object { $_.Header }) -join ' | ')\n$Table = @($Header; '|' + ('---|' * 11); $Rows) -join \"`n\"\n\nreturn @{ CIPPStatus = 'Info'; CIPPResults = @(); CIPPResultMarkdown = $Table }",
+  "Description": "Active and enabled Copilot users per day for the last 7 days, for the M365 Tenant Report.",
+  "Category": "Copilot",
+  "Risk": "Low",
+  "Pillar": "Data",
+  "ImplementationEffort": "Low",
+  "UserImpact": "Low",
+  "ReturnType": "Markdown",
+  "MarkdownTemplate": "",
+  "ResultSchema": "",
+  "ResultMode": "AlwaysInfo"
+}
