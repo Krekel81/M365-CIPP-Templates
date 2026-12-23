@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Three kinds of templates in JSON. CIPP reads them from the repo as a [community repository](https://docs.cipp.app/user-documentation/tools/template-tools/community-repos):
 
 - `IntuneTemplates/`: a Microsoft Defender for Endpoint (MDE) baseline for Windows clients and servers, stored as Intune Settings Catalog policies. CIPP imports each file as an Intune template and deploys it to tenants.
-- `ReportBuilderTemplate/`: PDF reports for CIPP's Report Builder. The "M365 Tenant Report" has four versions (Summary, Standard, Detailed and Detailed V2), and the "M365 Security Hardening Report" is for security projects. They change nothing in tenants.
+- `ReportBuilderTemplate/`: PDF reports for CIPP's Report Builder. The "M365 Tenant Report" has four versions (Summary, Standard, Detailed and Detailed V2). The "M365 Security Hardening Report" is for security projects, and its Summary is made twice: before and after a Conditional Access rollout. They change nothing in tenants.
 - `CustomTests/`: the custom tests "Copilot Usage Trend" and "Conditional Access per User". Each is a script that fills one table in a report.
 
 The sync treats any `.json` file in the repo as a template, so do not add other JSON files (`package.json`, `.claude/settings.json`).
@@ -84,9 +84,10 @@ The files have CIPP's own format, the same one that "Upload to Repository" in th
 
 ### Parts that need care
 
-- "Copilot Adoption" (Detailed and Detailed V2): the column keys contain a data token on purpose. With Copilot data they become `e0` and `a0`, which hold the figures. Without data the cells show `-`. Editing the columns of this table in the builder removes the figures.
+- Some tables have a data token in the column keys on purpose, such as "Copilot Adoption" (Detailed and Detailed V2) and "Key figures" (hardening summary). With data a key becomes for example `e0`, and the cells with that key hold the figures. Without data the cells show `-`. With two tokens in a key, a row has cells for all four combinations. Editing the columns of these tables in the builder removes the figures.
+- Hardening summary: people compare two PDFs page by page, so every part must fit on its own page in most tenants. That is why its lists of accounts are short.
 - "Copilot Usage Trend" (Detailed and Detailed V2) and the table on the page "All policies per account" (hardening report): the Report Builder cannot make these tables, so they are test blocks that show the result of a custom test. Every CIPP gives an imported test its own ID, so the `testId` here is a placeholder and the PDF shows the `content` of the block ("Not available") until somebody links the test in the builder and it has run. The steps are in `README.md`. The columns are in both the test and that `content`: change them together.
-- Attack simulations (Detailed V2 and hardening report): a table takes one filter, so the charts and lists look at the first words of CIPP's result text, such as `Not prevented*`. Check them when CIPP changes those texts.
+- Attack simulations (Detailed V2 and both hardening reports): a table takes one filter, so the charts and lists look at the first words of CIPP's result text, such as `Not prevented*`. Check them when CIPP changes those texts.
 - `CustomTests/` has the format that "Save to GitHub" on CIPP's Custom Tests page writes. Keep the folder name here too. CIPP runs the scripts in a sandbox that only allows certain commands.
 - A library sync does not import the custom tests. It logs "was not imported" for those files and stores nothing.
 

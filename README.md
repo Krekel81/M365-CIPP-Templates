@@ -4,7 +4,7 @@ Microsoft Defender for Endpoint baseline for Windows clients and servers: the In
 
 ## Reports
 
-PDF reports for the [Report Builder](https://docs.cipp.app/user-documentation/tools/general/report-builder) in CIPP. The M365 Tenant Report has four versions, from short to long. The hardening report is for security projects.
+PDF reports for the [Report Builder](https://docs.cipp.app/user-documentation/tools/general/report-builder) in CIPP. The M365 Tenant Report has four versions, from short to long. The hardening report is for security projects, and its Summary shows a tenant before and after a Conditional Access rollout.
 
 | Report | Contents |
 |---|---|
@@ -13,6 +13,7 @@ PDF reports for the [Report Builder](https://docs.cipp.app/user-documentation/to
 | M365 Tenant Report - Detailed | Overview, licenses with renewals and per user, Secure Score, MFA methods and enforcement, the MFA status of every account with administrators first, and Copilot adoption, usage trend and user activity |
 | M365 Tenant Report - Detailed V2 | Everything in Detailed, plus unused licenses, products that users can buy themselves, adoption per service and app, Teams and groups, storage, devices, email domains, attack simulations, security benchmarks, cyber insurance questions, service health, connected apps and AI tools, and Copilot readiness |
 | M365 Security Hardening Report | Conditional Access policies per account, what they cover and where the gaps are, attack simulations, administrators, sign-in methods, app permissions, email protection, devices, vulnerabilities, Secure Score, and checklists for CIS, email and identity |
+| M365 Security Hardening Report - Summary | About seven pages to [compare before and after](#compare-before-and-after): key figures, Conditional Access policies and score, protection per group of accounts, MFA, attack simulations and Secure Score |
 
 Some parts stay empty when the tenant does not have the license for them:
 
@@ -24,7 +25,7 @@ Some parts stay empty when the tenant does not have the license for them:
 | Vulnerabilities | Defender for Endpoint Plan 2 or Defender for Business |
 | Copilot use | Microsoft 365 Copilot |
 
-The attack simulations, benchmarks and checklists come from the tests that CIPP runs every night, so a new tenant has none until the next morning. Until then, the key figures show codes such as `&TestResults&`. Lists show up to 200 rows.
+The attack simulations, benchmarks and checklists come from the tests that CIPP runs every night, so a new tenant has none until the next morning. Until then, the key figures show a dash or a code such as `&TestResults&`. Lists show up to 200 rows.
 
 Microsoft hides user names in usage reports by default, so the lists about storage and Copilot use can show codes instead of names. The CIPP standard "Enable Usernames instead of pseudo anonymised names in reports" turns the names on.
 
@@ -37,6 +38,21 @@ Import the reports once per CIPP. They then work for every tenant in that CIPP. 
 3. Go to **Tools > Report Builder > Templates**, select **Browse Catalog** and import the reports you want.
 
 To update a report later, import it again. A template library sync of this repository also updates the reports, and replaces changes saved in the builder.
+
+### Compare before and after
+
+The hardening summary shows a tenant as it is at that moment, so make it twice:
+
+1. Before the change, go to **Tools > Report Builder > Templates** and choose **Open in Builder** in the actions of **M365 Security Hardening Report - Summary**. Select the tenant and then **Download PDF**. Do this before you add policies in report-only mode, because those already count for half in the Conditional Access score.
+2. Turn on the policies.
+3. Wait until the next morning, or refresh the data yourself as shown below. Then download the PDF again. Both PDFs have the same parts in the same order.
+
+| Data | How to refresh it |
+|---|---|
+| Conditional Access | **Tenant Administration > Conditional Access > CA Policies**: click **Live** so that it changes to **Cached**, then **Sync** |
+| MFA | **Identity Management > Reports > MFA Report**: **Sync** |
+| Attack simulations | **Tenant Administration > Security Simulations**: **Run all checks** |
+| Secure Score | **Tenant Administration > Administration > Secure Score**: click **Live** so that it changes to **Cached**, then **Sync**. Microsoft can take [24 to 48 hours](https://learn.microsoft.com/defender-xdr/microsoft-secure-score-improvement-actions#take-action-to-improve-your-score) to count a change |
 
 ### Link the custom tests
 
