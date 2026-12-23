@@ -24,7 +24,7 @@ Some parts stay empty when the tenant does not have the license for them:
 | Vulnerabilities | Defender for Endpoint Plan 2 or Defender for Business |
 | Copilot use | Microsoft 365 Copilot |
 
-The attack simulations, benchmarks and checklists come from the tests that CIPP runs every night, so a new tenant has none until the next morning. Lists show up to 200 rows.
+The attack simulations, benchmarks and checklists come from the tests that CIPP runs every night, so a new tenant has none until the next morning. Until then, the key figures show codes such as `&TestResults&`. Lists show up to 200 rows.
 
 Microsoft hides user names in usage reports by default, so the lists about storage and Copilot use can show codes instead of names. The CIPP standard "Enable Usernames instead of pseudo anonymised names in reports" turns the names on.
 
