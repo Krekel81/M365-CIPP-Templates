@@ -10,9 +10,11 @@ A PDF report for the [Report Builder](https://docs.cipp.app/user-documentation/t
 |---|---|
 | Summary | About two pages: key figures, MFA and Secure Score charts, licenses and accounts not registered for MFA |
 | Standard | Licenses with renewals and assigned users, Secure Score and the MFA status of every account |
-| Detailed | Overview, licenses with renewals and per user, Secure Score, MFA methods and enforcement, and the MFA status of every account with administrators first |
+| Detailed | Overview, licenses with renewals and per user, Secure Score, MFA methods and enforcement, the MFA status of every account with administrators first, and Copilot adoption, usage trend and user activity |
 
-MFA data needs Entra ID P1 or P2 in the tenant. Lists show up to 200 accounts.
+MFA data needs Entra ID P1 or P2 in the tenant, and Copilot data needs Microsoft 365 Copilot licenses. Lists show up to 200 accounts.
+
+Microsoft hides user names in usage reports by default, so the Copilot user list can show codes instead of names. The CIPP standard "Enable Usernames instead of pseudo anonymised names in reports" turns the names on.
 
 ### Use it in another CIPP
 
@@ -23,3 +25,14 @@ Import the report once per CIPP. It then works for every tenant in that CIPP. Th
 3. Go to **Tools > Report Builder > Templates**, select **Browse Catalog** and import the versions you want.
 
 To update a report later, import it again. A template library sync of this repository also updates the reports, and replaces changes saved in the builder.
+
+### Fill the Copilot Usage Trend table
+
+The Report Builder cannot show Copilot use per day by itself. This table in the Detailed report therefore gets its rows from the custom test in `CustomTests`, and shows "Not available" until you link that test. Do this once per CIPP, after steps 1 to 3 above:
+
+1. Go to **Tools > Custom Tests**, select **Import from GitHub** and import **Copilot Usage Trend**. Then choose **Enable Test** in the actions of that row.
+2. The test runs every night. To run it now, select **Refresh** on the dashboard and choose **Tests only**.
+3. Open the Detailed report in the Report Builder and add a block with category **Data**, block **Test Result**, test suite **Custom** and test **Copilot Usage Trend**.
+4. Move the new block to just below **Copilot Adoption**, remove the old **Copilot Usage Trend** block and select **Save Template**.
+
+The table shows the 7 days that CIPP keeps. Repeat steps 3 and 4 after a new import or sync of the report. A template library sync also logs that the file in `CustomTests` was not imported. That is expected, because CIPP only imports custom tests by hand.

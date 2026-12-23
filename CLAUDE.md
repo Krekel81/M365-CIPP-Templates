@@ -4,10 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-Two kinds of templates in JSON. CIPP reads them from the repo as a [community repository](https://docs.cipp.app/user-documentation/tools/template-tools/community-repos):
+Three kinds of templates in JSON. CIPP reads them from the repo as a [community repository](https://docs.cipp.app/user-documentation/tools/template-tools/community-repos):
 
 - `IntuneTemplates/`: a Microsoft Defender for Endpoint (MDE) baseline for Windows clients and servers, stored as Intune Settings Catalog policies. CIPP imports each file as an Intune template and deploys it to tenants.
-- `ReportBuilderTemplate/`: the "M365 Tenant Report" (licenses, Secure Score and MFA for all users) for CIPP's Report Builder, in three versions. CIPP makes PDF reports with it and changes nothing in tenants.
+- `ReportBuilderTemplate/`: the "M365 Tenant Report" (licenses, Secure Score and MFA for all users, and Copilot use in the Detailed version) for CIPP's Report Builder, in three versions. CIPP makes PDF reports with it and changes nothing in tenants.
+- `CustomTests/`: the custom test "Copilot Usage Trend", a script that fills one table in the Detailed report.
 
 The sync treats any `.json` file in the repo as a template, so do not add other JSON files (`package.json`, `.claude/settings.json`).
 
@@ -15,13 +16,13 @@ A push to `main` can reach live tenants: the [template library](https://docs.cip
 
 ## Check the templates
 
-This checks file names and fields, and runs CIPP's own validator with its settings catalog lookup on the Intune templates. Use PowerShell 7 from the repo root. No output means everything passed.
+This checks file names and fields, runs CIPP's own validator with its settings catalog lookup on the Intune templates, and runs CIPP's security check on the custom test. Use PowerShell 7 from the repo root. No output means everything passed.
 
 ```powershell
 $path = 'IntuneTemplates'   # or the path of one file
 $env:CIPPRootPath = "$env:TEMP\CIPP-API"
 if (-not (Test-Path $env:CIPPRootPath)) { git clone --depth 1 https://github.com/KelvinTegelaar/CIPP-API.git $env:CIPPRootPath }
-Get-ChildItem "$env:CIPPRootPath\Modules\CIPPCore\Public\*-CIPPIntune*.ps1" | ForEach-Object { . $_.FullName }
+Get-ChildItem "$env:CIPPRootPath\Modules\CIPPCore\Public\*" -Include '*-CIPPIntune*.ps1', '*CustomScript*.ps1' | ForEach-Object { . $_.FullName }
 
 $fields = 'name', 'description', 'platforms', 'technologies', 'templateReference', 'settings'
 foreach ($file in Get-ChildItem $path -Recurse -Filter *.json) {
@@ -40,6 +41,12 @@ foreach ($file in Get-ChildItem ReportBuilderTemplate -Filter *.json) {
     if (-not $t.RowKey -or $t.GUID -ne $t.RowKey -or $report.GUID -ne $t.RowKey) { "$($file.Name): RowKey and both GUIDs must be the same" }
     if (-not $report.Blocks) { "$($file.Name): no blocks" }
     if ($report.Settings.brandingPresetId) { "$($file.Name): clear brandingPresetId" }
+}
+
+foreach ($file in Get-ChildItem CustomTests -Filter *.json) {
+    $t = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
+    if (($t.ScriptName -replace '\s', '_' -replace '\W') -cne $file.BaseName) { "$($file.Name): name and file name differ" }
+    try { Test-CustomScriptSecurity -ScriptContent $t.ScriptContent } catch { "$($file.Name): $_" }
 }
 ```
 
@@ -72,6 +79,13 @@ The files have CIPP's own format, the same one that "Upload to Repository" in th
 - The file name is `Name` with `_` for spaces and without other special characters: `M365 Tenant Report - Summary` becomes `M365_Tenant_Report__Summary.json`.
 - A sync of this repo always imports the reports, whatever template types are selected, and overwrites changes saved in the builder. Make changes here or upload them from the builder.
 - Keep out anything that belongs to one CIPP or tenant, such as a branding preset, names or figures.
+
+### Copilot tables in the Detailed report
+
+- "Copilot Adoption": the column keys contain a data token on purpose. With Copilot data they become `e0` and `a0`, which hold the figures. Without data the cells show `-`. Editing the columns of this table in the builder removes the figures.
+- "Copilot Usage Trend": the Report Builder has no table per day, so this is a test block that shows the result of the custom test. Every CIPP gives an imported test its own ID, so the `testId` here is a placeholder and the block shows its `content` ("Not available") until somebody links the test in the builder. The steps are in `README.md`. The columns are in both the test and that `content`: change them together.
+- `CustomTests/` has the format that "Save to GitHub" on CIPP's Custom Tests page writes. Keep the folder name here too. CIPP runs the script in a sandbox that only allows certain commands.
+- A library sync does not import the custom test. It logs "was not imported" for that file and stores nothing.
 
 ## Working rules
 
